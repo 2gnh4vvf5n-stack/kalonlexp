@@ -222,8 +222,25 @@
         </div>
     </div>
 
-    <div id="tab-analyzer" class="tab-panel">
+    <div id="tab-morphology" class="tab-panel">
         <div class="container-narrow">
+            <h2 data-i18n="morpho_dict_title">Dictionnaire morphologique</h2>
+            <div class="analyzer-bar">
+                <input type="text" id="morphoWordSearch" data-i18n-placeholder="morpho_search_placeholder" placeholder="Choisir un lemme (ex. Perëžt, Døm)...">
+            </div>
+            <div class="diacritic-bar" data-target="morphoWordSearch">
+                <button type="button" data-char="ë">ë</button>
+                <button type="button" data-char="ø">ø</button>
+                <button type="button" data-char="š">š</button>
+                <button type="button" data-char="ü">ü</button>
+                <button type="button" data-char="ž">ž</button>
+            </div>
+            <select id="morphoWordSelect" style="margin-top:0.65rem"></select>
+            <div id="morphoHeaderInfo" style="margin:0.85rem 0"></div>
+            <div id="dynamicTablesContainer" class="tables-wrapper"></div>
+
+            <hr class="divider">
+
             <h2 data-i18n="analyzer_title">Analyseur morphologique inversé</h2>
             <div class="analyzer-bar">
                 <input type="text" id="analyzerInput" data-i18n-placeholder="analyzer_placeholder" placeholder="Entrez une forme fléchie (ex. xalvøjuxen)...">
