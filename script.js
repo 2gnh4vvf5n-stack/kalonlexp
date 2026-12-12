@@ -632,6 +632,7 @@ function selectWord(id) {
     document.getElementById("detNotes").textContent = word.notes || "—";
 
     renderMorphoTables(word);
+    populateMorphoSelect(id);
     renderWordFamily(word);
     showView("detail");
 }
@@ -679,6 +680,33 @@ function buildTable(headers, rowsData) {
     });
     table.append(thead, tbody);
     return table;
+}
+function populateMorphoSelect(selectedId) {
+    const sel = document.getElementById("morphoWordSelect");
+    if (!sel) return;
+    const q = toLatin(document.getElementById("morphoWordSearch")?.value || "").toLowerCase();
+    const sorted = [...lexique]
+        .filter(w => !q || w.lemme.toLowerCase().includes(q) || (w.traductionFr || "").toLowerCase().includes(q) || (w.traductionEn || "").toLowerCase().includes(q))
+        .sort((a, b) => compareKalonStrings(a.lemme, b.lemme));
+
+    sel.innerHTML = "";
+    sorted.forEach(w => {
+        const opt = document.createElement("option");
+        opt.value = w.id;
+        opt.textContent = renderKalonText(w.lemme) + " — " + getDisplayTranslation(w) + " (" + (w.mainCategory ? t("cat_" + w.mainCategory) : "—") + ")";
+        sel.appendChild(opt);
+    });
+
+    const targetId = selectedId || currentWordId || (sorted[0] && sorted[0].id);
+    if (targetId && sorted.some(w => w.id === targetId)) {
+        sel.value = targetId;
+        const word = lexique.find(w => w.id === targetId);
+        if (word) {
+            const info = document.getElementById("morphoHeaderInfo");
+            if (info) info.innerHTML = "<strong>" + renderKalonText(word.lemme) + "</strong> • " + getDisplayTranslation(word);
+            renderMorphoTables(word);
+        }
+    }
 }
 
 function renderMorphoTables(word) {
@@ -995,11 +1023,20 @@ function setupDiacriticBars() {
 }
 
 function setupUIControls() {
+    document.getElementById("btnGoMorpho")?.addEventListener("click", () => {
+    populateMorphoSelect(currentWordId);
+    switchTab("morphology");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("morphoWordSearch")?.addEventListener("input", () => populateMorphoSelect());
+    document.getElementById("morphoWordSelect")?.addEventListener("change", (e) => populateMorphoSelect(e.target.value));
+
     document.querySelectorAll(".lang-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             currentLang = btn.dataset.lang;
             localStorage.setItem(STORAGE_KEYS.LANG, currentLang);
             applyTranslations();
+             populateMorphoSelect(currentWordId);
         });
     });
     document.getElementById("toggleScriptBtn")?.addEventListener("click", () => {
