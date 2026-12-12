@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KalonLexP</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <button id="toggleSidebarBtn" class="icon-btn mobile-only" title="Menu">☰</button>
+            <div class="brand">
+                <h1>KalonLexP</h1>
+                <span id="appSubtitle" class="subtitle" data-i18n="app_subtitle">L'expert du lexique kalonnien</span>
+            </div>
+        </div>
+
+        <div class="topbar-controls">
+            <div class="lang-switcher" role="group" aria-label="Langue">
+                <button class="lang-btn active" data-lang="fr">FR</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+                <button class="lang-btn" data-lang="kln">KLN</button>
+            </div>
+            <button id="toggleScriptBtn" class="pill-btn" title="Basculer Latin / Cyrillique">Lat ↔ Кир</button>
+            <button id="toggleThemeBtn" class="icon-btn" title="Thème">🌓</button>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <button class="nav-tab active" data-tab="lexicon">📖 <span data-i18n="tab_lexicon">Lexique</span></button>
+        <button class="nav-tab" data-tab="analyzer">🔍 <span data-i18n="tab_analyzer">Analyseur</span></button>
+        <button class="nav-tab" data-tab="grammar">📜 <span data-i18n="tab_grammar">Grammaire</span></button>
+        <button class="nav-tab" data-tab="names">🏷️ <span data-i18n="tab_names">Prénoms</span></button>
+        <button class="nav-tab" data-tab="stats">📊 <span data-i18n="tab_stats">Stats & Quiz</span></button>
+    </nav>
+
+    <div id="tab-lexicon" class="tab-panel active">
+        <div class="lexicon-layout">
+            <aside class="sidebar">
+                <div class="sidebar-actions">
+                    <button id="btnNewWord" class="primary-btn full-width">➕ <span data-i18n="btn_add_word">Ajouter un mot</span></button>
+                    <div class="io-row">
+                        <button id="btnExport" class="secondary-btn">💾 <span data-i18n="btn_export">Exporter</span></button>
+                        <button id="btnImport" class="secondary-btn">📂 <span data-i18n="btn_import">Importer</span></button>
+                        <input type="file" id="importFileInput" accept=".json" hidden>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="searchInput" data-i18n-placeholder="search_placeholder" placeholder="Rechercher un mot, une forme ou une traduction...">
+                    <div class="diacritic-bar" data-target="searchInput">
+                        <button type="button" data-char="ë">ë</button>
+                        <button type="button" data-char="ø">ø</button>
+                        <button type="button" data-char="š">š</button>
+                        <button type="button" data-char="ü">ü</button>
+                        <button type="button" data-char="ž">ž</button>
+                    </div>
+                </div>
+
+                <div class="filters-box">
+                    <select id="filterCategory">
+                        <option value="" data-i18n="filter_all_categories">Toutes les catégories</option>
+                    </select>
+                    <select id="filterSubCategory">
+                        <option value="" data-i18n="filter_all_subcategories">Toutes les sous-catégories</option>
+                    </select>
+                </div>
+
+                <div class="list-toolbar">
+                    <span id="wordCountBadge" class="count-badge">0 <span data-i18n="entries_count">entrées</span></span>
+                    <div>
+                        <button id="btnOpenAll" class="mini-btn" title="Tout déplier">⬇</button>
+                        <button id="btnCloseAll" class="mini-btn" title="Tout replier">⬆</button>
+                        <button id="btnScrollTop" class="mini-btn" title="Haut de liste">🔝</button>
+                    </div>
+                </div>
+
+                <div class="word-list-container">
+                    <ul id="wordList"></ul>
+                </div>
+            </aside>
+
+            <main class="lexicon-main">
+                <section id="welcomeView" class="view active">
+                    <div class="welcome-card">
+                        <h2>KalonLexP</h2>
+                        <p data-i18n="app_subtitle">L'expert du lexique kalonnien</p>
+                        <p id="welcomeStatsText" class="muted"></p>
+                    </div>
+                </section>
+
+                <section id="detailView" class="view">
+                    <div class="detail-header">
+                        <div>
+                            <h2 id="detLemme" class="lemma-title"></h2>
+                            <span id="detLemmeAlt" class="alt-script-badge"></span>
+                        </div>
+                        <div class="detail-actions">
+                            <button id="btnEdit" class="secondary-btn">🖋 <span data-i18n="btn_edit">Modifier</span></button>
+                            <button id="btnDelete" class="danger-btn">❌ <span data-i18n="btn_delete">Supprimer</span></button>
+                            <button id="btnBackHome" class="icon-btn">🏠</button>
+                        </div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <span class="label">🇫🇷 <span data-i18n="field_trad_fr">Traduction française</span></span>
+                            <p id="detTradFr" class="value-strong"></p>
+                        </div>
+                        <div class="info-card">
+                            <span class="label">🇬🇧 <span data-i18n="field_trad_en">Traduction anglaise</span></span>
+                            <p id="detTradEn" class="value-strong"></p>
+                        </div>
+                        <div class="info-card">
+                            <span class="label" data-i18n="field_category">Catégorie principale</span>
+                            <p id="detailCategory"></p>
+                        </div>
+                        <div class="info-card">
+                            <span class="label" data-i18n="field_subcategories">Sous-catégories</span>
+                            <p id="detailSubCategories"></p>
+                        </div>
+                    </div>
+
+                    <div id="dynamicTablesContainer" class="tables-wrapper"></div>
+
+                    <div class="rich-fields">
+                        <div id="blockSynonymes" class="rich-card">
+                            <h4 data-i18n="field_synonyms">Synonymes</h4>
+                            <p id="detSynonymes"></p>
+                        </div>
+                        <div id="blockExemples" class="rich-card">
+                            <h4 data-i18n="field_examples">Exemples</h4>
+                            <ul id="detExemples"></ul>
+                        </div>
+                        <div id="blockNotes" class="rich-card">
+                            <h4 data-i18n="field_notes">Notes</h4>
+                            <p id="detNotes"></p>
+                        </div>
+                        <div id="blockFamily" class="rich-card">
+                            <h4 data-i18n="section_family">Famille de mots & Dérivations</h4>
+                            <div id="detFamilyList" class="family-chips"></div>
+                        </div>
+                    </div>
+                </section>
+                <section id="formView" class="view">
+                    <div class="form-header">
+                        <h2 id="formViewTitle" data-i18n="btn_add_word">Ajouter un mot</h2>
+                        <div class="form-header-actions">
+                            <button type="button" id="saveBtn" class="primary-btn">💾 <span data-i18n="btn_save">Enregistrer</span></button>
+                            <button type="button" id="cancelBtn" class="secondary-btn">❌ <span data-i18n="btn_cancel">Annuler</span></button>
+                        </div>
+                    </div>
+
+                    <form id="wordForm" class="styled-form">
+                        <input type="hidden" id="formId">
+
+                        <div class="form-group">
+                            <label for="formLemme" data-i18n="field_lemma">Lemme (kalonnien)</label>
+                            <input type="text" id="formLemme" required autocomplete="off">
+                            <div class="diacritic-bar" data-target="formLemme">
+                                <button type="button" data-char="ë">ë</button>
+                                <button type="button" data-char="ø">ø</button>
+                                <button type="button" data-char="š">š</button>
+                                <button type="button" data-char="ü">ü</button>
+                                <button type="button" data-char="ž">ž</button>
+                                <button type="button" data-char="Ë">Ë</button>
+                                <button type="button" data-char="Ø">Ø</button>
+                                <button type="button" data-char="Š">Š</button>
+                                <button type="button" data-char="Ü">Ü</button>
+                                <button type="button" data-char="Ž">Ž</button>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="formTradFr">🇫🇷 <span data-i18n="field_trad_fr">Traduction française</span></label>
+                                <input type="text" id="formTradFr" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="formTradEn">🇬🇧 <span data-i18n="field_trad_en">Traduction anglaise</span></label>
+                                <input type="text" id="formTradEn">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mainCategory" data-i18n="field_category">Catégorie principale</label>
+                            <select id="mainCategory" required></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label data-i18n="field_subcategories">Sous-catégories</label>
+                            <div id="subCategoriesContainer" class="subcat-grid"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="formSynonymes" data-i18n="field_synonyms">Synonymes</label>
+                            <input type="text" id="formSynonymes" placeholder="mot1, mot2...">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="formExemples" data-i18n="field_examples">Exemples</label>
+                            <textarea id="formExemples" rows="3" placeholder="Une phrase d'exemple par ligne..."></textarea>
+                            <div class="diacritic-bar" data-target="formExemples">
+                                <button type="button" data-char="ë">ë</button>
+                                <button type="button" data-char="ø">ø</button>
+                                <button type="button" data-char="š">š</button>
+                                <button type="button" data-char="ü">ü</button>
+                                <button type="button" data-char="ž">ž</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="formNotes" data-i18n="field_notes">Notes</label>
+                            <textarea id="formNotes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="tab-analyzer" class="tab-panel">
+        <div class="container-narrow">
+            <h2 data-i18n="analyzer_title">Analyseur morphologique inversé</h2>
+            <div class="analyzer-bar">
+                <input type="text" id="analyzerInput" data-i18n-placeholder="analyzer_placeholder" placeholder="Entrez une forme fléchie (ex. xalvøjuxen)...">
+                <button id="btnRunAnalyzer" class="primary-btn" data-i18n="analyzer_btn">Analyser</button>
+            </div>
+            <div class="diacritic-bar" data-target="analyzerInput">
+                <button type="button" data-char="ë">ë</button>
+                <button type="button" data-char="ø">ø</button>
+                <button type="button" data-char="š">š</button>
+                <button type="button" data-char="ü">ü</button>
+                <button type="button" data-char="ž">ž</button>
+            </div>
+            <div id="analyzerResults" class="results-list"></div>
+        </div>
+    </div>
+
+    <div id="tab-grammar" class="tab-panel">
+        <div class="container-narrow">
+            <div class="section-header-row">
+                <h2 data-i18n="grammar_title">Grammaire canonique</h2>
+                <button id="btnAddGrammar" class="primary-btn">➕ <span data-i18n="grammar_add_section">Nouvelle règle / section</span></button>
+            </div>
+
+            <div id="grammarEditorBox" class="editor-card hidden">
+                <input type="hidden" id="grammarEditId">
+                <input type="text" id="grammarTitleInput" placeholder="Titre du chapitre ou de la règle...">
+                <textarea id="grammarContentInput" rows="6" placeholder="Rédigez la règle grammaticale, les tableaux ou exemples..."></textarea>
+                <div class="diacritic-bar" data-target="grammarContentInput">
+                    <button type="button" data-char="ë">ë</button>
+                    <button type="button" data-char="ø">ø</button>
+                    <button type="button" data-char="š">š</button>
+                    <button type="button" data-char="ü">ü</button>
+                    <button type="button" data-char="ž">ž</button>
+                </div>
+                <div class="editor-actions">
+                    <button id="btnSaveGrammar" class="primary-btn" data-i18n="btn_save">Enregistrer</button>
+                    <button id="btnCancelGrammar" class="secondary-btn" data-i18n="btn_cancel">Annuler</button>
+                </div>
+            </div>
+
+            <div id="grammarList" class="grammar-sections"></div>
+        </div>
+    </div>
+
+    <div id="tab-names" class="tab-panel">
+        <div class="container-narrow">
+            <div class="section-header-row">
+                <h2 data-i18n="names_title">Dictionnaire des prénoms kalonniens</h2>
+                <button id="btnAddName" class="primary-btn">➕ <span data-i18n="names_add">Ajouter un prénom</span></button>
+            </div>
+
+            <div id="nameEditorBox" class="editor-card hidden">
+                <input type="hidden" id="nameEditId">
+                <div class="form-row">
+                    <input type="text" id="nameKalonInput" placeholder="Prénom kalonnien (ex. Jan)">
+                    <select id="nameGenderInput">
+                        <option value="M">♂ Masculin</option>
+                        <option value="F">♀ Féminin</option>
+                        <option value="Mixte">⚧ Mixte</option>
+                    </select>
+                </div>
+                <div class="diacritic-bar" data-target="nameKalonInput">
+                    <button type="button" data-char="Ë">Ë</button>
+                    <button type="button" data-char="Ø">Ø</button>
+                    <button type="button" data-char="Š">Š</button>
+                    <button type="button" data-char="Ü">Ü</button>
+                    <button type="button" data-char="Ž">Ž</button>
+                </div>
+                <div class="form-row">
+                    <input type="text" id="nameFrInput" placeholder="🇫🇷 Équivalent français (ex. Jean)">
+                    <input type="text" id="nameEnInput" placeholder="🇬🇧 Équivalent anglais (ex. John)">
+                </div>
+                <input type="text" id="nameOriginInput" placeholder="Étymologie / signification / racine liée...">
+                <div class="editor-actions">
+                    <button id="btnSaveName" class="primary-btn" data-i18n="btn_save">Enregistrer</button>
+                    <button id="btnCancelName" class="secondary-btn" data-i18n="btn_cancel">Annuler</button>
+                </div>
+            </div>
+
+            <input type="text" id="nameSearchInput" class="search-inline" placeholder="Filtrer les prénoms...">
+            <div id="namesGrid" class="names-grid"></div>
+        </div>
+    </div>
+
+    <div id="tab-stats" class="tab-panel">
+        <div class="container-narrow">
+            <h2 data-i18n="stats_title">Statistiques du lexique</h2>
+            <div id="statsDashboard" class="stats-grid"></div>
+
+            <div class="section-header-row">
+                <h2 data-i18n="quiz_title">Mode Révision / Quiz</h2>
+                <button id="btnStartQuiz" class="primary-btn" data-i18n="quiz_start">Lancer un quiz</button>
+            </div>
+            <div id="quizContainer" class="quiz-box hidden"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
