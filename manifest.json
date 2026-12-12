@@ -1,0 +1,15 @@
+{
+  "name": "KalonLexP — Expert du lexique kalonnien",
+  "short_name": "KalonLexP",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./assets/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}
