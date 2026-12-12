@@ -1045,6 +1045,14 @@ function setupUIControls() {
         });
     });
     document.getElementById("btnNewWord")?.addEventListener("click", () => {
+        document.getElementById("btnNewWord")?.addEventListener("click", () => {
+        document.getElementById("wordForm").reset();
+        document.getElementById("formId").value = "";
+        document.getElementById("subCategoriesContainer").innerHTML = "";
+        showView("form");
+        document.querySelector(".lexicon-main")?.scrollIntoView({ behavior: "smooth" });
+    });
+
         document.getElementById("wordForm").reset();
         document.getElementById("formId").value = "";
         document.getElementById("subCategoriesContainer").innerHTML = "";
