@@ -580,9 +580,6 @@ function renderWordList(list) {
 }
 
 function createWordListItem(word) {
-    li.addEventListener("click", () => {
-    selectWord(word.id);
-    document.querySelector(".lexicon-main")?.scrollIntoView({ behavior: "smooth" });
     const li = document.createElement("li");
     li.className = "word-item";
     const spL = document.createElement("span");
@@ -594,7 +591,7 @@ function createWordListItem(word) {
     li.append(spL, spT);
     li.addEventListener("click", () => {
         selectWord(word.id);
-        document.querySelector(".sidebar")?.classList.remove("visible");
+        document.querySelector(".lexicon-main")?.scrollIntoView({ behavior: "smooth" });
     });
     return li;
 }
@@ -1044,7 +1041,6 @@ function setupUIControls() {
             container.appendChild(div);
         });
     });
-    document.getElementById("btnNewWord")?.addEventListener("click", () => {
         document.getElementById("btnNewWord")?.addEventListener("click", () => {
         document.getElementById("wordForm").reset();
         document.getElementById("formId").value = "";
@@ -1053,12 +1049,6 @@ function setupUIControls() {
         document.querySelector(".lexicon-main")?.scrollIntoView({ behavior: "smooth" });
     });
 
-        document.getElementById("wordForm").reset();
-        document.getElementById("formId").value = "";
-        document.getElementById("subCategoriesContainer").innerHTML = "";
-        showView("form");
-        document.querySelector(".sidebar")?.classList.remove("visible");
-    });
     document.getElementById("saveBtn")?.addEventListener("click", () => {
         const lemme = document.getElementById("formLemme").value.trim();
         const tradFr = document.getElementById("formTradFr").value.trim();
