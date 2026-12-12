@@ -1,4 +1,4 @@
-const STORAGE_KEYS = {
+ const STORAGE_KEYS = {
     LEXICON: "kalonlexp_lexicon",
     GRAMMAR: "kalonlexp_grammar",
     NAMES: "kalonlexp_names",
@@ -203,6 +203,9 @@ const I18N = {
         stats_title: "Statistiques du lexique",
         quiz_title: "Mode Révision / Quiz",
         quiz_start: "Lancer un quiz"
+        tab_morphology: "Morphologie",
+        morpho_dict_title: "Dictionnaire morphologique",
+        morpho_search_placeholder: "Filtrer un lemme à décliner ou conjuguer...",
     },
     en: {
         app_subtitle: "Kalonian Lexicon Expert",
@@ -273,6 +276,9 @@ const I18N = {
         stats_title: "Lexicon Statistics",
         quiz_title: "Study / Quiz Mode",
         quiz_start: "Start a quiz"
+        tab_morphology: "Morphology",
+        morpho_dict_title: "Morphological Dictionary",
+        morpho_search_placeholder: "Filter a lemma to decline or conjugate...",
     },
     kln: {
         app_subtitle: "Ekspert Kaloniškaj Leksik",
@@ -343,6 +349,9 @@ const I18N = {
         stats_title: "Statiskoløgija leksikaj",
         quiz_title: "Ucitsa gijesko / kviz",
         quiz_start: "Kvizøj spilžëžt"
+        tab_morphology: "Mørfologija",
+        morpho_dict_title: "Mørfologiskaj diktionar",
+        morpho_search_placeholder: "Vørdøj valbertëžt...",
     }
 };
 
