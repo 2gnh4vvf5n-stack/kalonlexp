@@ -314,21 +314,16 @@ input, select, textarea {
 .divider { border: none; border-top: 1px solid var(--border); margin: 1.75rem 0; }
 .mobile-only { display: none; }
 
-/* MOBILE RESPONSIVE — ZÉRO CHEVAUCHEMENT */
+/* MOBILE RESPONSIVE — AFFICHAGE DIRECT DANS L'ONGLET LEXIQUE */
 @media (max-width: 768px) {
-    .mobile-only { display: inline-flex; }
     .subtitle { display: none; }
     .lexicon-layout { grid-template-columns: 1fr; }
     .sidebar {
-        position: fixed;
-        top: 98px;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 40;
-        transform: translateX(-100%);
-        transition: transform 0.2s ease;
+        position: static;
+        transform: none;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
     }
-    .sidebar.visible { transform: translateX(0); }
+    .word-list-container { max-height: 52vh; }
     .form-row, .filters-box { grid-template-columns: 1fr; }
 }
