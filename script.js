@@ -580,6 +580,9 @@ function renderWordList(list) {
 }
 
 function createWordListItem(word) {
+    li.addEventListener("click", () => {
+    selectWord(word.id);
+    document.querySelector(".lexicon-main")?.scrollIntoView({ behavior: "smooth" });
     const li = document.createElement("li");
     li.className = "word-item";
     const spL = document.createElement("span");
