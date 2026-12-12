@@ -1,7 +1,3 @@
-/* ============================================================
-   KALONLEXP — CŒUR EXPERT DU LEXIQUE KALONNIEN
-   ============================================================ */
-
 const STORAGE_KEYS = {
     LEXICON: "kalonlexp_lexicon",
     GRAMMAR: "kalonlexp_grammar",
@@ -11,16 +7,13 @@ const STORAGE_KEYS = {
     THEME: "kalonlexp_theme"
 };
 
-let lexique = [];
-let grammarSections = [];
-let prenoms = [];
+let lexique = new Array();
+let grammarSections = new Array();
+let prenoms = new Array();
 let currentWordId = null;
 let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || "fr";
-let currentScript = localStorage.getItem(STORAGE_KEYS.SCRIPT) || "latin"; // "latin" | "cyrillic"
+let currentScript = localStorage.getItem(STORAGE_KEYS.SCRIPT) || "latin";
 
-/* ------------------------------------------------------------
-   ALPHABET OFFICIEL (28 LETTRES) & TRI KALONNIEN
------------------------------------------------------------- */
 const kalonAlphabet = [
     "A", "B", "C", "D", "E", "Ë", "F", "G", "I", "J", "K", "L", "M", "N",
     "O", "Ø", "P", "Q", "R", "S", "Š", "T", "Ü", "U", "V", "X", "Ž", "Z"
@@ -29,8 +22,7 @@ const kalonAlphabet = [
 const VOWELS = ["a", "e", "i", "o", "u", "ø", "ë", "ü"];
 
 function getKalonLetterIndex(char) {
-    const upper = char.toUpperCase();
-    const index = kalonAlphabet.indexOf(upper);
+    const index = kalonAlphabet.indexOf(char.toUpperCase());
     return index !== -1 ? index : 999;
 }
 
@@ -47,9 +39,6 @@ function compareKalonStrings(strA, strB) {
     return a.length - b.length;
 }
 
-/* ------------------------------------------------------------
-   SYSTÈME DIGRAPHIQUE : LATIN ↔ CYRILLIQUE
------------------------------------------------------------- */
 const MULTI_TO_CYR = [
     ["IJE", "ИЙЕ"], ["Ije", "Ийе"], ["ije", "ийе"],
     ["AA", "АА"], ["Aa", "Аа"], ["aa", "аа"],
@@ -112,8 +101,7 @@ function toCyrillic(text) {
             }
         }
         if (!matched) {
-            const ch = text[i];
-            out += CHAR_TO_CYR[ch] || ch;
+            out += CHAR_TO_CYR[text[i]] || text[i];
             i++;
         }
     }
@@ -135,8 +123,7 @@ function toLatin(text) {
             }
         }
         if (!matched) {
-            const ch = text[i];
-            out += CHAR_TO_LAT[ch] || ch;
+            out += CHAR_TO_LAT[text[i]] || text[i];
             i++;
         }
     }
@@ -146,10 +133,6 @@ function toLatin(text) {
 function renderKalonText(latinText) {
     return currentScript === "cyrillic" ? toCyrillic(latinText) : latinText;
 }
-
-/* ------------------------------------------------------------
-   DICTIONNAIRE TRILINGUE (FR / EN / KLN)
------------------------------------------------------------- */
 const I18N = {
     fr: {
         app_subtitle: "L'expert du lexique kalonnien",
@@ -276,9 +259,108 @@ const I18N = {
         tense_future: "Future",
         label_person: "Person",
         label_form: "Form",
-/* ------------------------------------------------------------
-   CATÉGORIES & PARADIGMES MORPHOLOGIQUES
------------------------------------------------------------- */
+        analyzer_title: "Reverse Morphological Analyzer",
+        analyzer_placeholder: "Enter an inflected form (e.g. xalvøjuxen)...",
+        analyzer_btn: "Analyze",
+        grammar_title: "Canonical Grammar",
+        grammar_add_section: "New rule / section",
+        names_title: "Dictionary of Kalonian Given Names",
+        names_add: "Add a given name",
+        stats_title: "Lexicon Statistics",
+        quiz_title: "Study / Quiz Mode",
+        quiz_start: "Start a quiz"
+    },
+    kln: {
+        app_subtitle: "Ekspert Kaloniškaj Leksik",
+        tab_lexicon: "Leksik",
+        tab_analyzer: "Analitsørë",
+        tab_grammar: "Tëritsa",
+        tab_names: "Danoma",
+        tab_stats: "Statiskoløgija er Kviz",
+        btn_add_word: "Vørdøj biskijat",
+        btn_export: "Ekspørtat",
+        btn_import: "Inpørtat",
+        search_placeholder: "Vørdøj, førmøj ø traduktsijøj valbertëžt...",
+        filter_all_categories: "Vsjeg kateegorijen",
+        filter_all_subcategories: "Vsjeg pødkateegorijen",
+        no_results: "Neeqee vørdøj velujøja",
+        entries_count: "lemen",
+        field_lemma: "Cistvøtd",
+        field_trad_fr: "Frankša traduktsija",
+        field_trad_en: "Eengølška traduktsija",
+        field_category: "Glovat kateegorija",
+        field_subcategories: "Subkateegorija",
+        field_synonyms: "Sinonimø",
+        field_examples: "Paravørd",
+        field_notes: "Remarka",
+        section_family: "Familii vørdajen er Parafima",
+        btn_save: "Registerat",
+        btn_cancel: "Dijastat",
+        btn_edit: "Izmeenat",
+        btn_delete: "Udalat",
+        copied_feedback: "Køpøja!",
+        cat_Nom: "Noma",
+        cat_Verbe: "Vørba",
+        cat_Adjectif: "Puška",
+        cat_Adverbe: "Advørba",
+        cat_Pronom: "Pronoma",
+        cat_Déterminant: "Demonstra",
+        cat_Connecteur: "Konektsørë",
+        case_Nominatif: "Süžetkeltër",
+        case_Accusatif: "Øbjetkeltër",
+        case_Génitif: "Temekeltër",
+        case_Datif: "Palekeltër",
+        case_Instrumental: "Tvulekeltër",
+        case_Locatif: "Madelkeltër",
+        case_Directif: "Uvikeltër",
+        case_Ablatif: "Ërgivneekeltër",
+        case_Volitif: "Kulgakeltër",
+        case_Comitatif: "Slaaskeltër",
+        case_Essif: "Ledekeltër",
+        case_Privatif: "Alvokeltër",
+        num_singular: "Eenikos",
+        num_plural: "Plurnikos",
+        gender_animate: "Kømpsikos",
+        gender_inanimate: "Apsikos",
+        tense_present: "Førma plavesimtaj",
+        tense_past: "Førma jelnalsimtaj",
+        tense_future: "Førma pøstasimtaj",
+        label_person: "Persona",
+        label_form: "Førma",
+        analyzer_title: "Duksensa analitsørë mørfologiskaj",
+        analyzer_placeholder: "Klinsisøj førmøj pisavasen...",
+        analyzer_btn: "Analitsat",
+        grammar_title: "Kanoniska tëritsa",
+        grammar_add_section: "Neuska pravila / kefalo",
+        names_title: "Diktionar kaloniskej danomajen",
+        names_add: "Danomøj biskijat",
+        stats_title: "Statiskoløgija leksikaj",
+        quiz_title: "Ucitsa gijesko / kviz",
+        quiz_start: "Kvizøj spilžëžt"
+    }
+};
+
+function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key;
+}
+
+function applyTranslations() {
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
+    });
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+    });
+    populateCategorySelects();
+    renderWordList(getFilteredWords());
+    if (currentWordId) selectWord(currentWordId);
+    renderGrammar();
+    renderNames();
+    renderStats();
+}
 const categories = {
     "Nom": ["commun", "propre", "concret", "abstrait", "comptable", "incomptable", "individuel", "collectif", "animé", "inanimé"],
     "Verbe": ["monovalent", "bivalent", "trivalent", "dynamique", "statique", "auxiliaire"],
@@ -377,16 +459,16 @@ function normalizeWord(w) {
         traductionFr: (w.traductionFr || w.traduction || "").trim(),
         traductionEn: (w.traductionEn || "").trim(),
         mainCategory: w.mainCategory || "",
-        subCategories: Array.isArray(w.subCategories) ? w.subCategories : [],
-        synonymes: Array.isArray(w.synonymes) ? w.synonymes : [],
-        exemples: Array.isArray(w.exemples) ? w.exemples : [],
+        subCategories: Array.isArray(w.subCategories) ? w.subCategories : new Array(),
+        synonymes: Array.isArray(w.synonymes) ? w.synonymes : new Array(),
+        exemples: Array.isArray(w.exemples) ? w.exemples : new Array(),
         notes: w.notes || ""
     };
 }
 
 function loadAllData() {
     const rawLex = localStorage.getItem(STORAGE_KEYS.LEXICON);
-    lexique = rawLex ? JSON.parse(rawLex).map(normalizeWord) : [];
+    lexique = rawLex ? JSON.parse(rawLex).map(normalizeWord) : new Array();
     const rawGram = localStorage.getItem(STORAGE_KEYS.GRAMMAR);
     grammarSections = rawGram ? JSON.parse(rawGram) : [
         { id: "g1", title: "1. Système digraphique (Latin & Cyrillique)", content: "Le kalonnien utilise un alphabet officiel de 28 lettres avec correspondance biunivoque en cyrillique." }
@@ -421,7 +503,7 @@ function getFilteredWords() {
     const qLat = toLatin(rawQ).toLowerCase();
     const qRaw = rawQ.toLowerCase();
 
-    const scored = [];
+    const scored = new Array();
     for (const w of list) {
         const lemmeLow = w.lemme.toLowerCase();
         const frLow = (w.traductionFr || "").toLowerCase();
@@ -442,7 +524,7 @@ function getFilteredWords() {
 function renderWordList(list) {
     const container = document.getElementById("wordList");
     const badge = document.getElementById("wordCountBadge");
-    if (badge) badge.textContent = `${list.length} ${t("entries_count")}`;
+    if (badge) badge.textContent = list.length + " " + t("entries_count");
     if (!container) return;
     container.innerHTML = "";
 
@@ -467,18 +549,18 @@ function renderWordList(list) {
     list.forEach(w => {
         if (!w.lemme) return;
         const first = w.lemme[0].toUpperCase();
-        if (!groups[first]) groups[first] = [];
+        if (!groups[first]) groups[first] = new Array();
         groups[first].push(w);
     });
 
     kalonAlphabet.forEach(letter => {
-        const words = (groups[letter] || []).sort((a, b) => compareKalonStrings(a.lemme, b.lemme));
+        const words = (groups[letter] || new Array()).sort((a, b) => compareKalonStrings(a.lemme, b.lemme));
         const section = document.createElement("li");
         section.className = "alpha-section open";
 
         const header = document.createElement("div");
         header.className = "alpha-header";
-        header.textContent = `${renderKalonText(letter)} (${words.length})`;
+        header.textContent = renderKalonText(letter) + " (" + words.length + ")";
         header.addEventListener("click", () => section.classList.toggle("open"));
 
         const ul = document.createElement("ul");
@@ -552,7 +634,7 @@ function renderWordFamily(word) {
     related.slice(0, 12).forEach(rel => {
         const chip = document.createElement("button");
         chip.className = "family-chip";
-        chip.textContent = `${renderKalonText(rel.lemme)} (${getDisplayTranslation(rel)})`;
+        chip.textContent = renderKalonText(rel.lemme) + " (" + getDisplayTranslation(rel) + ")";
         chip.addEventListener("click", () => selectWord(rel.id));
         box.appendChild(chip);
     });
@@ -602,7 +684,8 @@ function renderMorphoTables(word) {
         const grp = word.lemme.endsWith("ëžt") ? 1 : (word.lemme.endsWith("at") ? 2 : null);
         if (!grp) return;
         const rad = grp === 1 ? word.lemme.slice(0, -3) : word.lemme.slice(0, -2);
-        [[t("tense_present"), PRESENT[grp]], [t("tense_past"), PAST[grp]], [t("tense_future"), FUTURE[grp]]].forEach(([title, sufs]) => {
+        const tenses = [[t("tense_present"), PRESENT[grp]], [t("tense_past"), PAST[grp]], [t("tense_future"), FUTURE[grp]]];
+        tenses.forEach(([title, sufs]) => {
             const rows = sufs.map((s, i) => [renderKalonText(PERSONS[i]), formatDeclinedForm(applyOrthography(rad, s), word)]);
             container.appendChild(buildTable([title, t("label_form")], rows));
         });
@@ -623,9 +706,311 @@ function runReverseAnalyzer() {
     if (!raw) return;
 
     const target = toLatin(raw).toLowerCase();
-    const matches = [];
+    const matches = new Array();
 
     for (const w of lexique) {
+        if (w.lemme.toLowerCase() === target) {
+            matches.push({ word: w, label: t("cat_" + w.mainCategory) + " — Lemme" });
+        }
+        if (w.mainCategory === "Nom") {
+            NOM_CASES.forEach(([c, sg, pl]) => {
+                if (applyOrthography(w.lemme, sg).toLowerCase() === target) {
+                    matches.push({ word: w, label: t("cat_Nom") + " • " + t("case_" + c) + " (" + t("num_singular") + ")" });
+                }
+                if (applyOrthography(w.lemme, pl).toLowerCase() === target) {
+                    matches.push({ word: w, label: t("cat_Nom") + " • " + t("case_" + c) + " (" + t("num_plural") + ")" });
+                }
+            });
+        }
+        if (w.mainCategory === "Verbe") {
+            const grp = w.lemme.endsWith("ëžt") ? 1 : (w.lemme.endsWith("at") ? 2 : null);
+            if (grp) {
+                const rad = grp === 1 ? w.lemme.slice(0, -3) : w.lemme.slice(0, -2);
+                const tenses = [[PRESENT[grp], "tense_present"], [PAST[grp], "tense_past"], [FUTURE[grp], "tense_future"]];
+                tenses.forEach(([sufs, tk]) => {
+                    sufs.forEach((s, idx) => {
+                        if (applyOrthography(rad, s).toLowerCase() === target) {
+                            matches.push({ word: w, label: t("cat_Verbe") + " • " + t(tk) + " (" + PERSONS[idx] + ")" });
+                        }
+                    });
+                });
+            }
+        }
+        if (w.mainCategory === "Adjectif") {
+            ADJ_INAN.forEach(([c, sg, pl]) => {
+                if (applyOrthography(w.lemme, sg).toLowerCase() === target) {
+                    matches.push({ word: w, label: t("cat_Adjectif") + " • " + t("case_" + c) + " (" + t("num_singular") + ")" });
+                }
+                if (applyOrthography(w.lemme, pl).toLowerCase() === target) {
+                    matches.push({ word: w, label: t("cat_Adjectif") + " • " + t("case_" + c) + " (" + t("num_plural") + ")" });
+                }
+            });
+        }
+    }
+
+    if (!matches.length) {
+        const empty = document.createElement("div");
+        empty.className = "info-card";
+        empty.textContent = t("no_results");
+        out.appendChild(empty);
+        return;
+    }
+
+    matches.forEach(m => {
+        const card = document.createElement("div");
+        card.className = "info-card";
+        card.style.cursor = "pointer";
+        const title = document.createElement("strong");
+        title.textContent = renderKalonText(m.word.lemme) + " (" + getDisplayTranslation(m.word) + ")";
+        const sub = document.createElement("div");
+        sub.style.color = "var(--text-muted)";
+        sub.textContent = m.label;
+        card.append(title, sub);
+        card.addEventListener("click", () => {
+            switchTab("lexicon");
+            selectWord(m.word.id);
+        });
+        out.appendChild(card);
+    });
+}
+function renderGrammar() {
+    const list = document.getElementById("grammarList");
+    if (!list) return;
+    list.innerHTML = "";
+    grammarSections.forEach(sec => {
+        const card = document.createElement("div");
+        card.className = "grammar-card";
+        const head = document.createElement("div");
+        head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem";
+        const h3 = document.createElement("h3");
+        h3.textContent = renderKalonText(sec.title);
+        const btns = document.createElement("div");
+        const editB = document.createElement("button");
+        editB.className = "mini-btn";
+        editB.textContent = "🖋";
+        editB.addEventListener("click", () => {
+            document.getElementById("grammarEditId").value = sec.id;
+            document.getElementById("grammarTitleInput").value = sec.title;
+            document.getElementById("grammarContentInput").value = sec.content;
+            document.getElementById("grammarEditorBox").classList.remove("hidden");
+        });
+        const delB = document.createElement("button");
+        delB.className = "mini-btn";
+        delB.textContent = "❌";
+        delB.addEventListener("click", () => {
+            if (confirm("Supprimer cette section ?")) {
+                grammarSections = grammarSections.filter(g => g.id !== sec.id);
+                saveGrammar();
+                renderGrammar();
+            }
+        });
+        btns.append(editB, delB);
+        head.append(h3, btns);
+        const body = document.createElement("p");
+        body.style.whiteSpace = "pre-wrap";
+        body.textContent = renderKalonText(sec.content);
+        card.append(head, body);
+        list.appendChild(card);
+    });
+}
+
+function renderNames() {
+    const grid = document.getElementById("namesGrid");
+    if (!grid) return;
+    const q = toLatin(document.getElementById("nameSearchInput")?.value || "").toLowerCase();
+    grid.innerHTML = "";
+    prenoms
+        .filter(n => !q || n.kalon.toLowerCase().includes(q) || (n.fr || "").toLowerCase().includes(q) || (n.en || "").toLowerCase().includes(q))
+        .sort((a, b) => compareKalonStrings(a.kalon, b.kalon))
+        .forEach(n => {
+            const card = document.createElement("div");
+            card.className = "name-card";
+            const top = document.createElement("div");
+            top.style.cssText = "display:flex;justify-content:space-between";
+            const kName = document.createElement("strong");
+            kName.style.cssText = "color:var(--primary);font-size:1.1rem";
+            kName.textContent = renderKalonText(n.kalon);
+            const right = document.createElement("span");
+            right.textContent = (n.gender || "") + " ";
+            const del = document.createElement("button");
+            del.className = "mini-btn";
+            del.textContent = "❌";
+            del.addEventListener("click", () => {
+                prenoms = prenoms.filter(item => item.id !== n.id);
+                saveNames();
+                renderNames();
+            });
+            right.appendChild(del);
+            top.append(kName, right);
+            const eq = document.createElement("p");
+            eq.textContent = "🇫🇷 " + (n.fr || "—") + " | 🇬🇧 " + (n.en || "—");
+            card.append(top, eq);
+            if (n.origin) {
+                const orig = document.createElement("p");
+                orig.style.cssText = "font-size:0.85rem;color:var(--text-muted);margin-top:4px";
+                orig.textContent = renderKalonText(n.origin);
+                card.appendChild(orig);
+            }
+            grid.appendChild(card);
+        });
+}
+
+function renderStats() {
+    const dash = document.getElementById("statsDashboard");
+    if (!dash) return;
+    dash.innerHTML = "";
+    const byCat = { Total: lexique.length };
+    lexique.forEach(w => {
+        const key = w.mainCategory ? t("cat_" + w.mainCategory) : "Autre";
+        byCat[key] = (byCat[key] || 0) + 1;
+    });
+    Object.entries(byCat).forEach(([label, count]) => {
+        const card = document.createElement("div");
+        card.className = "stat-card";
+        const sp = document.createElement("span");
+        sp.className = "label";
+        sp.textContent = label;
+        const p = document.createElement("p");
+        p.className = "value-strong";
+        p.textContent = count;
+        card.append(sp, p);
+        dash.appendChild(card);
+    });
+}
+
+function startQuiz() {
+    const box = document.getElementById("quizContainer");
+    if (!box || lexique.length < 4) {
+        alert("Ajoutez au moins 4 mots dans le lexique pour lancer le quiz !");
+        return;
+    }
+    box.classList.remove("hidden");
+    box.innerHTML = "";
+    const shuffled = [...lexique].sort(() => Math.random() - 0.5);
+    const question = shuffled[0];
+    const choices = shuffled.slice(0, 4).sort(() => Math.random() - 0.5);
+    const h3 = document.createElement("h3");
+    h3.textContent = renderKalonText(question.lemme);
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:grid;gap:0.5rem;margin-top:0.75rem";
+    choices.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "secondary-btn";
+        btn.textContent = getDisplayTranslation(c);
+        btn.addEventListener("click", () => {
+            if (c.id === question.id) {
+                btn.style.background = "#10b981";
+                btn.style.color = "#fff";
+                setTimeout(startQuiz, 600);
+            } else {
+                btn.style.background = "#ef4444";
+                btn.style.color = "#fff";
+            }
+        });
+        wrap.appendChild(btn);
+    });
+    box.append(h3, wrap);
+}
+
+function switchTab(tabName) {
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+}
+
+function showView(viewName) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(viewName + "View")?.classList.add("active");
+}
+
+function setupNavigation() {
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+}
+
+function populateCategorySelects() {
+    const filterCat = document.getElementById("filterCategory");
+    const mainCat = document.getElementById("mainCategory");
+    if (filterCat) {
+        const cur = filterCat.value;
+        filterCat.innerHTML = "";
+        const opt0 = document.createElement("option");
+        opt0.value = "";
+        opt0.textContent = t("filter_all_categories");
+        filterCat.appendChild(opt0);
+        Object.keys(categories).forEach(c => {
+            const o = document.createElement("option");
+            o.value = c;
+            o.textContent = t("cat_" + c);
+            filterCat.appendChild(o);
+        });
+        filterCat.value = cur;
+    }
+    if (mainCat) {
+        const cur = mainCat.value;
+        mainCat.innerHTML = "";
+        const opt0 = document.createElement("option");
+        opt0.value = "";
+        opt0.textContent = "—";
+        mainCat.appendChild(opt0);
+        Object.keys(categories).forEach(c => {
+            const o = document.createElement("option");
+            o.value = c;
+            o.textContent = t("cat_" + c);
+            mainCat.appendChild(o);
+        });
+        mainCat.value = cur;
+    }
+}
+
+function setupDiacriticBars() {
+    document.querySelectorAll(".diacritic-bar").forEach(bar => {
+        const target = document.getElementById(bar.dataset.target);
+        if (!target) return;
+        bar.querySelectorAll("button").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const start = target.selectionStart || target.value.length;
+                const end = target.selectionEnd || target.value.length;
+                target.value = target.value.slice(0, start) + btn.dataset.char + target.value.slice(end);
+                target.focus();
+                target.dispatchEvent(new Event("input"));
+            });
+        });
+    });
+}
+
+function setupUIControls() {
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            currentLang = btn.dataset.lang;
+            localStorage.setItem(STORAGE_KEYS.LANG, currentLang);
+            applyTranslations();
+        });
+    });
+    document.getElementById("toggleScriptBtn")?.addEventListener("click", () => {
+        currentScript = currentScript === "latin" ? "cyrillic" : "latin";
+        localStorage.setItem(STORAGE_KEYS.SCRIPT, currentScript);
+        applyTranslations();
+    });
+    document.getElementById("toggleThemeBtn")?.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(STORAGE_KEYS.THEME, next);
+    });
+    document.getElementById("toggleSidebarBtn")?.addEventListener("click", () => {
+        document.querySelector(".sidebar")?.classList.toggle("visible");
+    });
+    document.getElementById("searchInput")?.addEventListener("input", () => renderWordList(getFilteredWords()));
+    document.getElementById("filterCategory")?.addEventListener("change", (e) => {
+        const filterSub = document.getElementById("filterSubCategory");
+        const subs = categories[e.target.value] || new Array();
+        filterSub.innerHTML = "";
+        const opt0 = document.createElement("option");
+        opt0.value = "";
+        opt0.textContent = t("filter_all_subcategories");
+        filterSub.appendChild(opt0);
+        subs.forEach(s => {
+            const o = document.createElement("option");
             o.value = s;
             o.textContent = s;
             filterSub.appendChild(o);
@@ -633,10 +1018,9 @@ function runReverseAnalyzer() {
         renderWordList(getFilteredWords());
     });
     document.getElementById("filterSubCategory")?.addEventListener("change", () => renderWordList(getFilteredWords()));
-
     document.getElementById("mainCategory")?.addEventListener("change", (e) => {
         const container = document.getElementById("subCategoriesContainer");
-        const subs = categories[e.target.value] || [];
+        const subs = categories[e.target.value] || new Array();
         container.innerHTML = "";
         subs.forEach(s => {
             const div = document.createElement("div");
@@ -651,7 +1035,6 @@ function runReverseAnalyzer() {
             container.appendChild(div);
         });
     });
-
     document.getElementById("btnNewWord")?.addEventListener("click", () => {
         document.getElementById("wordForm").reset();
         document.getElementById("formId").value = "";
@@ -659,12 +1042,10 @@ function runReverseAnalyzer() {
         showView("form");
         document.querySelector(".sidebar")?.classList.remove("visible");
     });
-
     document.getElementById("saveBtn")?.addEventListener("click", () => {
         const lemme = document.getElementById("formLemme").value.trim();
         const tradFr = document.getElementById("formTradFr").value.trim();
         if (!lemme || !tradFr) return alert("Lemme et traduction française obligatoires.");
-
         const id = document.getElementById("formId").value || Date.now().toString();
         const entry = normalizeWord({
             id, lemme,
@@ -676,19 +1057,15 @@ function runReverseAnalyzer() {
             exemples: document.getElementById("formExemples").value.split("\n").map(s => s.trim()).filter(Boolean),
             notes: document.getElementById("formNotes").value.trim()
         });
-
         const idx = lexique.findIndex(w => w.id === id);
         if (idx !== -1) lexique[idx] = entry;
         else lexique.push(entry);
-
         saveLexicon();
         renderWordList(getFilteredWords());
         selectWord(id);
     });
-
     document.getElementById("cancelBtn")?.addEventListener("click", () => showView("welcome"));
     document.getElementById("btnBackHome")?.addEventListener("click", () => showView("welcome"));
-
     document.getElementById("btnEdit")?.addEventListener("click", () => {
         const w = lexique.find(item => item.id === currentWordId);
         if (!w) return;
@@ -707,7 +1084,6 @@ function runReverseAnalyzer() {
         });
         showView("form");
     });
-
     document.getElementById("btnDelete")?.addEventListener("click", () => {
         if (!currentWordId || !confirm("Supprimer ce mot ?")) return;
         lexique = lexique.filter(w => w.id !== currentWordId);
@@ -715,11 +1091,9 @@ function runReverseAnalyzer() {
         renderWordList(getFilteredWords());
         showView("welcome");
     });
-
     document.getElementById("btnOpenAll")?.addEventListener("click", () => document.querySelectorAll(".alpha-section").forEach(s => s.classList.add("open")));
     document.getElementById("btnCloseAll")?.addEventListener("click", () => document.querySelectorAll(".alpha-section").forEach(s => s.classList.remove("open")));
     document.getElementById("btnScrollTop")?.addEventListener("click", () => document.querySelector(".word-list-container")?.scrollTo({ top: 0, behavior: "smooth" }));
-
     document.getElementById("btnExport")?.addEventListener("click", () => {
         const payload = { version: 2, exportedAt: new Date().toISOString(), lexique, grammarSections, prenoms };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -728,7 +1102,6 @@ function runReverseAnalyzer() {
         a.download = "kalonlexp_backup_" + new Date().toISOString().slice(0, 10) + ".json";
         a.click();
     });
-
     document.getElementById("btnImport")?.addEventListener("click", () => document.getElementById("importFileInput").click());
     document.getElementById("importFileInput")?.addEventListener("change", (e) => {
         const file = e.target.files.item(0);
@@ -737,7 +1110,7 @@ function runReverseAnalyzer() {
         reader.onload = (ev) => {
             try {
                 const parsed = JSON.parse(ev.target.result);
-                const incomingWords = Array.isArray(parsed) ? parsed : (parsed.lexique || []);
+                const incomingWords = Array.isArray(parsed) ? parsed : (parsed.lexique || new Array());
                 let added = 0;
                 incomingWords.map(normalizeWord).forEach(nw => {
                     const exists = lexique.some(w => w.lemme.toLowerCase() === nw.lemme.toLowerCase() && w.mainCategory === nw.mainCategory);
@@ -754,7 +1127,6 @@ function runReverseAnalyzer() {
         };
         reader.readAsText(file);
     });
-
     document.getElementById("btnRunAnalyzer")?.addEventListener("click", runReverseAnalyzer);
     document.getElementById("btnAddGrammar")?.addEventListener("click", () => {
         document.getElementById("grammarEditId").value = "";
@@ -775,7 +1147,6 @@ function runReverseAnalyzer() {
         renderGrammar();
         document.getElementById("grammarEditorBox").classList.add("hidden");
     });
-
     document.getElementById("btnAddName")?.addEventListener("click", () => document.getElementById("nameEditorBox").classList.remove("hidden"));
     document.getElementById("btnCancelName")?.addEventListener("click", () => document.getElementById("nameEditorBox").classList.add("hidden"));
     document.getElementById("btnSaveName")?.addEventListener("click", () => {
@@ -795,7 +1166,6 @@ function runReverseAnalyzer() {
     });
     document.getElementById("nameSearchInput")?.addEventListener("input", renderNames);
     document.getElementById("btnStartQuiz")?.addEventListener("click", startQuiz);
-
     document.addEventListener("click", (e) => {
         if (e.target.classList.contains("copyable")) {
             navigator.clipboard.writeText(e.target.textContent.trim());
@@ -811,3 +1181,4 @@ function runReverseAnalyzer() {
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
+
