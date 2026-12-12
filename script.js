@@ -202,7 +202,7 @@ const I18N = {
         names_add: "Ajouter un prénom",
         stats_title: "Statistiques du lexique",
         quiz_title: "Mode Révision / Quiz",
-        quiz_start: "Lancer un quiz"
+        quiz_start: "Lancer un quiz",
         tab_morphology: "Morphologie",
         morpho_dict_title: "Dictionnaire morphologique",
         morpho_search_placeholder: "Filtrer un lemme à décliner ou conjuguer...",
@@ -275,7 +275,7 @@ const I18N = {
         names_add: "Add a given name",
         stats_title: "Lexicon Statistics",
         quiz_title: "Study / Quiz Mode",
-        quiz_start: "Start a quiz"
+        quiz_start: "Start a quiz",
         tab_morphology: "Morphology",
         morpho_dict_title: "Morphological Dictionary",
         morpho_search_placeholder: "Filter a lemma to decline or conjugate...",
