@@ -753,8 +753,10 @@ function renderMorphoTables(word) {
         const rows = NOM_CASES.map(([c, sg, pl]) => {
             const sgForm = formatDeclinedForm(applyOrthography(word.lemme, sg), word);
             const rawPlForm = formatDeclinedForm(applyOrthography(word.lemme, pl), word);
-            const plForm = isUncountable ? `<del>${rawPlForm}</del>` : rawPlForm;
-            return [t("case_" + c), sgForm, plForm];
+            const plCell = isUncountable
+                ? { text: rawPlForm, strikethrough: true }
+                : rawPlForm;
+            return [t("case_" + c), sgForm, plCell];
         });
         container.appendChild(buildTable(["Cas", t("num_singular"), t("num_plural")], rows));
     } else if (word.mainCategory === "Nom propre") {
