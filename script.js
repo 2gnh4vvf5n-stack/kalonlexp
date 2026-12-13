@@ -1087,12 +1087,17 @@ function setupUIControls() {
             container.appendChild(div);
         });
     });
-        document.getElementById("btnNewWord")?.addEventListener("click", () => {
+    document.getElementById("btnNewWord")?.addEventListener("click", () => {
         document.getElementById("wordForm").reset();
         document.getElementById("formId").value = "";
         document.getElementById("subCategoriesContainer").innerHTML = "";
         showView("form");
-        document.querySelector(".lexicon-main")?.scrollIntoView({ behavior: "smooth" });
+        const formView = document.getElementById("formView");
+        if (formView) {
+            formView.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
     });
 
     document.getElementById("saveBtn")?.addEventListener("click", () => {
