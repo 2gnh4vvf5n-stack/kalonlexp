@@ -327,3 +327,18 @@ input, select, textarea {
     .word-list-container { max-height: 52vh; }
     .form-row, .filters-box { grid-template-columns: 1fr; }
 }
+/* Masque la liste et sa barre d'outils pendant qu'on consulte ou édite un mot */
+#tab-lexicon:has(#detailView.active) .list-toolbar,
+#tab-lexicon:has(#detailView.active) .word-list-container,
+#tab-lexicon:has(#formView.active) .list-toolbar,
+#tab-lexicon:has(#formView.active) .word-list-container {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    body,
+    .lexicon-main,
+    .tab-panel {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+}
