@@ -297,7 +297,7 @@ const I18N = {
         filter_all_subcategories: "Vsjeg pødkateegorijen",
         no_results: "Neeqee vørdøj velujøja",
         entries_count: "lemen",
-        field_lemma: "Cistvøtd",
+        field_lemma: "Cistvørd",
         field_trad_fr: "Frankša traduktsija",
         field_trad_en: "Eengølška traduktsija",
         field_category: "Glovat kateegorija",
@@ -377,14 +377,35 @@ function applyTranslations() {
     renderStats();
 }
 const categories = {
-    "Nom": ["commun", "propre", "concret", "abstrait", "comptable", "incomptable", "individuel", "collectif", "animé", "inanimé"],
-    "Verbe": ["monovalent", "bivalent", "trivalent", "dynamique", "statique", "auxiliaire"],
+    "Nom commun": ["animé", "indénombrable"],
+    "Nom propre": ["toponyme", "glottonyme", "anthroponyme", "ethnonyme", "hydronyme"],
+    "Verbe": ["monovalent", "bivalent", "trivalent"],
     "Adjectif": ["qualificatif", "relationnel"],
     "Adverbe": ["de manière", "de temps", "de lieu", "de quantité", "modalisateur"],
     "Pronom": ["personnel", "démonstratif", "indéfini", "interrogatif", "relatif", "réfléchi"],
     "Déterminant": ["démonstratif", "quantifieur indéfini", "numéral cardinal", "numéral ordinal", "interrogatif", "exclamatif"],
-    "Connecteur": ["préposition", "conjonction de subordination", "conjonction de coordination"]
+    "Connecteur": ["préposition", "conjonction de subordination", "conjonction de coordination"],
+    "Particule": ["négative", "de temps", "d'aspect"]
 };
+
+function formatWordSubcategories(word) {
+    const mainCat = word.mainCategory || word.category || "";
+    const subs = Array.isArray(word.subCategories)
+        ? word.subCategories
+        : Array.isArray(word.subcategories)
+            ? word.subcategories
+            : [];
+
+    if (mainCat === "Nom commun") {
+        const set = new Set(subs);
+        const animacy = set.has("animé") ? "animé" : "inanimé";
+        const countability = set.has("indénombrable") ? "indénombrable" : "dénombrable";
+        const extra = subs.filter(s => s !== "animé" && s !== "indénombrable");
+        return [animacy, countability, ...extra].join(", ");
+    }
+
+    return subs.join(", ");
+}
 
 const NOM_CASES = [
     ["Nominatif", "", "en"], ["Accusatif", "øj", "øjen"], ["Génitif", "aj", "ajen"],
@@ -615,7 +636,7 @@ function selectWord(id) {
     document.getElementById("detTradFr").textContent = word.traductionFr || "—";
     document.getElementById("detTradEn").textContent = word.traductionEn || "—";
     document.getElementById("detailCategory").textContent = word.mainCategory ? t("cat_" + word.mainCategory) : "—";
-    document.getElementById("detailSubCategories").textContent = word.subCategories?.join(", ") || "—";
+    document.getElementById("detailSubCategories").textContent = formatWordSubcategories(word) || "—";
     document.getElementById("detSynonymes").textContent = word.synonymes?.length ? word.synonymes.map(renderKalonText).join(", ") : "—";
 
     const exBox = document.getElementById("detExemples");
