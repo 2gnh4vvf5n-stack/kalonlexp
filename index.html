@@ -79,72 +79,6 @@
                     </div>
                 </div>
 
-                <div class="word-list-container">
-                    <ul id="wordList"></ul>
-                </div>
-            </aside>
-
-            <main class="lexicon-main">
-                <section id="welcomeView" class="view active">
-                    <div class="welcome-card">
-                        <h2>KalonLexP</h2>
-                        <p data-i18n="app_subtitle">L'expert du lexique kalonnien</p>
-                        <p id="welcomeStatsText" class="muted"></p>
-                    </div>
-                </section>
-
-                <section id="detailView" class="view">
-                    <div class="detail-header">
-                        <div>
-                            <h2 id="detLemme" class="lemma-title"></h2>
-                            <span id="detLemmeAlt" class="alt-script-badge"></span>
-                        </div>
-                        <div class="detail-actions">
-                            <button id="btnEdit" class="secondary-btn">🖋 <span data-i18n="btn_edit">Modifier</span></button>
-                            <button id="btnDelete" class="danger-btn">❌ <span data-i18n="btn_delete">Supprimer</span></button>
-                            <button id="btnBackHome" class="icon-btn">🏠</button>
-                            <button id="btnGoMorpho" class="primary-btn">📐 <span data-i18n="tab_morphology">Morphologie</span></button>
-                        </div>
-                    </div>
-
-                    <div class="info-grid">
-                        <div class="info-card">
-                            <span class="label">🇫🇷 <span data-i18n="field_trad_fr">Traduction française</span></span>
-                            <p id="detTradFr" class="value-strong"></p>
-                        </div>
-                        <div class="info-card">
-                            <span class="label">🇬🇧 <span data-i18n="field_trad_en">Traduction anglaise</span></span>
-                            <p id="detTradEn" class="value-strong"></p>
-                        </div>
-                        <div class="info-card">
-                            <span class="label" data-i18n="field_category">Catégorie principale</span>
-                            <p id="detailCategory"></p>
-                        </div>
-                        <div class="info-card">
-                            <span class="label" data-i18n="field_subcategories">Sous-catégories</span>
-                            <p id="detailSubCategories"></p>
-                        </div>
-                    </div>
-
-                    <div class="rich-fields">
-                        <div id="blockSynonymes" class="rich-card">
-                            <h4 data-i18n="field_synonyms">Synonymes</h4>
-                            <p id="detSynonymes"></p>
-                        </div>
-                        <div id="blockExemples" class="rich-card">
-                            <h4 data-i18n="field_examples">Exemples</h4>
-                            <ul id="detExemples"></ul>
-                        </div>
-                        <div id="blockNotes" class="rich-card">
-                            <h4 data-i18n="field_notes">Notes</h4>
-                            <p id="detNotes"></p>
-                        </div>
-                        <div id="blockFamily" class="rich-card">
-                            <h4 data-i18n="section_family">Famille de mots & Dérivations</h4>
-                            <div id="detFamilyList" class="family-chips"></div>
-                        </div>
-                    </div>
-                </section>
                 <section id="formView" class="view">
                     <div class="form-header">
                         <h2 id="formViewTitle" data-i18n="btn_add_word">Ajouter un mot</h2>
@@ -217,6 +151,73 @@
                             <textarea id="formNotes" rows="3"></textarea>
                         </div>
                     </form>
+                </section>
+
+                <div class="word-list-container">
+                    <ul id="wordList"></ul>
+                </div>
+            </aside>
+
+            <main class="lexicon-main">
+                <section id="welcomeView" class="view active">
+                    <div class="welcome-card">
+                        <h2>KalonLexP</h2>
+                        <p data-i18n="app_subtitle">L'expert du lexique kalonnien</p>
+                        <p id="welcomeStatsText" class="muted"></p>
+                    </div>
+                </section>
+
+                <section id="detailView" class="view">
+                    <div class="detail-header">
+                        <div>
+                            <h2 id="detLemme" class="lemma-title"></h2>
+                            <span id="detLemmeAlt" class="alt-script-badge"></span>
+                        </div>
+                        <div class="detail-actions">
+                            <button id="btnEdit" class="secondary-btn">🖋 <span data-i18n="btn_edit">Modifier</span></button>
+                            <button id="btnDelete" class="danger-btn">❌ <span data-i18n="btn_delete">Supprimer</span></button>
+                            <button id="btnBackHome" class="icon-btn">🏠</button>
+                            <button id="btnGoMorpho" class="primary-btn">📐 <span data-i18n="tab_morphology">Morphologie</span></button>
+                        </div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <span class="label">🇫🇷 <span data-i18n="field_trad_fr">Traduction française</span></span>
+                            <p id="detTradFr" class="value-strong"></p>
+                        </div>
+                        <div class="info-card">
+                            <span class="label">🇬🇧 <span data-i18n="field_trad_en">Traduction anglaise</span></span>
+                            <p id="detTradEn" class="value-strong"></p>
+                        </div>
+                        <div class="info-card">
+                            <span class="label" data-i18n="field_category">Catégorie principale</span>
+                            <p id="detailCategory"></p>
+                        </div>
+                        <div class="info-card">
+                            <span class="label" data-i18n="field_subcategories">Sous-catégories</span>
+                            <p id="detailSubCategories"></p>
+                        </div>
+                    </div>
+
+                    <div class="rich-fields">
+                        <div id="blockSynonymes" class="rich-card">
+                            <h4 data-i18n="field_synonyms">Synonymes</h4>
+                            <p id="detSynonymes"></p>
+                        </div>
+                        <div id="blockExemples" class="rich-card">
+                            <h4 data-i18n="field_examples">Exemples</h4>
+                            <ul id="detExemples"></ul>
+                        </div>
+                        <div id="blockNotes" class="rich-card">
+                            <h4 data-i18n="field_notes">Notes</h4>
+                            <p id="detNotes"></p>
+                        </div>
+                        <div id="blockFamily" class="rich-card">
+                            <h4 data-i18n="section_family">Famille de mots & Dérivations</h4>
+                            <div id="detFamilyList" class="family-chips"></div>
+                        </div>
+                    </div>
                 </section>
             </main>
         </div>
@@ -337,6 +338,7 @@
             <div id="quizContainer" class="quiz-box hidden"></div>
         </div>
     </div>
+
     <div id="tab-translator" class="tab-panel">
         <div class="container-narrow">
             <div class="welcome-card">
