@@ -346,3 +346,7 @@ input, select, textarea {
         padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
     }
 }
+.morpho-table td.strikethrough {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
