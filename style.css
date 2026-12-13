@@ -331,7 +331,11 @@ input, select, textarea {
 #tab-lexicon:has(#detailView.active) .list-toolbar,
 #tab-lexicon:has(#detailView.active) .word-list-container,
 #tab-lexicon:has(#formView.active) .list-toolbar,
-#tab-lexicon:has(#formView.active) .word-list-container {
+#tab-lexicon:has(#formView.active) .word-list-container,
+#tab-lexicon.viewing-detail .list-toolbar,
+#tab-lexicon.viewing-detail .word-list-container,
+#tab-lexicon.editing-form .list-toolbar,
+#tab-lexicon.editing-form .word-list-container {
     display: none;
 }
 
