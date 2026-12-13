@@ -301,7 +301,7 @@ const I18N = {
         field_trad_fr: "Frankša traduktsija",
         field_trad_en: "Eengølška traduktsija",
         field_category: "Glovat kateegorija",
-        field_subcategories: "Subkateegorija",
+        field_subcategories: "Pødkateegorija",
         field_synonyms: "Sinonimø",
         field_examples: "Paravørd",
         field_notes: "Remarka",
