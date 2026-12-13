@@ -350,3 +350,14 @@ input, select, textarea {
     text-decoration: line-through;
     opacity: 0.6;
 }
+@media (max-width: 768px) {
+    .tables-wrapper {
+        overflow-x: auto;
+    }
+
+    .morpho-table th,
+    .morpho-table td {
+        padding: 0.45rem 0.5rem;
+        font-size: 0.9rem;
+    }
+}
