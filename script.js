@@ -748,8 +748,23 @@ function renderMorphoTables(word) {
             : [];
 
     const isUncountable = subs.includes("indénombrable");
+    const isAnimate = subs.includes("animé");
+    const isInanimate = subs.includes("inanimé");
+
+    const addLemmaNote = (text) => {
+        const note = document.createElement("p");
+        note.className = "morpho-note";
+        note.textContent = text;
+        container.appendChild(note);
+    };
 
     if (word.mainCategory === "Nom commun") {
+        if (isAnimate) {
+            addLemmaNote("lemme au nominatif masculin singulier");
+        } else if (isInanimate) {
+            addLemmaNote("lemme au nominatif neutre singulier");
+        }
+
         const rows = NOM_CASES.map(([c, sg, pl]) => {
             const sgForm = formatDeclinedForm(applyOrthography(word.lemme, sg), word);
             const rawPlForm = formatDeclinedForm(applyOrthography(word.lemme, pl), word);
@@ -760,6 +775,12 @@ function renderMorphoTables(word) {
         });
         container.appendChild(buildTable(["Cas", t("num_singular"), t("num_plural")], rows));
     } else if (word.mainCategory === "Nom propre") {
+        if (isAnimate) {
+            addLemmaNote("lemme au nominatif masculin singulier");
+        } else if (isInanimate) {
+            addLemmaNote("lemme au nominatif neutre singulier");
+        }
+
         const rows = NOM_CASES.map(([c, sg]) => [
             t("case_" + c),
             formatDeclinedForm(applyOrthography(word.lemme, sg), word)
