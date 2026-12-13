@@ -682,7 +682,6 @@ function renderWordFamily(word) {
         box.appendChild(chip);
     });
 }
-
 function buildTable(headers, rowsData) {
     const table = document.createElement("table");
     table.className = "morpho-table";
@@ -699,8 +698,10 @@ function buildTable(headers, rowsData) {
         const tr = document.createElement("tr");
         row.forEach((cell, idx) => {
             const td = document.createElement("td");
-            td.textContent = cell;
-            if (idx > 0) td.className = "copyable";
+            const isObj = typeof cell === "object" && cell !== null;
+            td.textContent = isObj ? cell.text : cell;
+            if (idx > 0) td.classList.add("copyable");
+            if (isObj && cell.strikethrough) td.classList.add("strikethrough");
             tr.appendChild(td);
         });
         tbody.appendChild(tr);
@@ -735,15 +736,36 @@ function populateMorphoSelect(selectedId) {
         }
     }
 }
-
 function renderMorphoTables(word) {
     const container = document.getElementById("dynamicTablesContainer");
     if (!container) return;
     container.innerHTML = "";
 
-    if (word.mainCategory === "Nom") {
-        const rows = NOM_CASES.map(([c, sg, pl]) => [t("case_" + c), formatDeclinedForm(applyOrthography(word.lemme, sg), word), formatDeclinedForm(applyOrthography(word.lemme, pl), word)]);
+    const subs = Array.isArray(word.subCategories)
+        ? word.subCategories
+        : Array.isArray(word.subcategories)
+            ? word.subcategories
+            : [];
+
+    const isUncountable = subs.includes("indénombrable");
+
+    if (word.mainCategory === "Nom commun") {
+        const rows = NOM_CASES.map(([c, sg, pl]) => {
+            const sgForm = formatDeclinedForm(applyOrthography(word.lemme, sg), word);
+            const rawPlForm = formatDeclinedForm(applyOrthography(word.lemme, pl), word);
+            const plForm = isUncountable ? `<del>${rawPlForm}</del>` : rawPlForm;
+            return [t("case_" + c), sgForm, plForm];
+        });
         container.appendChild(buildTable(["Cas", t("num_singular"), t("num_plural")], rows));
+    } else if (word.mainCategory === "Nom propre") {
+        const rows = NOM_CASES.map(([c, sg]) => [
+            t("case_" + c),
+            formatDeclinedForm(applyOrthography(word.lemme, sg), word)
+        ]);
+        container.appendChild(buildTable(["Cas", t("num_singular")], rows));
+    } else if (word.mainCategory === "Particule") {
+        // Particule invariable : pas de tableau morphologique
+        return;
     } else if (word.mainCategory === "Adjectif") {
         const rowsInan = ADJ_INAN.map(([c, sg, pl]) => [t("case_" + c), formatDeclinedForm(applyOrthography(word.lemme, sg), word), formatDeclinedForm(applyOrthography(word.lemme, pl), word)]);
         container.appendChild(buildTable([t("gender_inanimate"), t("num_singular"), t("num_plural")], rowsInan));
@@ -767,7 +789,6 @@ function renderMorphoTables(word) {
         container.appendChild(buildTable(["Cas", t("label_form")], rows));
     }
 }
-
 function runReverseAnalyzer() {
     const raw = (document.getElementById("analyzerInput")?.value || "").trim();
     const out = document.getElementById("analyzerResults");
