@@ -989,7 +989,20 @@ function switchTab(tabName) {
 
 function showView(viewName) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-    document.getElementById(viewName + "View")?.classList.add("active");
+    const targetView = document.getElementById(viewName + "View");
+    if (targetView) {
+        targetView.classList.add("active");
+    }
+
+    const lexiconTab = document.getElementById("tab-lexicon");
+    if (lexiconTab) {
+        lexiconTab.classList.toggle("viewing-detail", viewName === "detail");
+        lexiconTab.classList.toggle("editing-form", viewName === "form");
+    }
+
+    if (viewName === "detail" || viewName === "form") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 }
 
 function setupNavigation() {
