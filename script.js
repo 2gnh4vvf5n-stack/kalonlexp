@@ -348,7 +348,7 @@ const I18N = {
         names_add: "Danomøj biskijat",
         stats_title: "Statiskoløgija leksikaj",
         quiz_title: "Ucitsa gijesko / kviz",
-        quiz_start: "Kvizøj spilžëžt"
+        quiz_start: "Kvizøj spilžëžt",
         tab_morphology: "Mørfologija",
         morpho_dict_title: "Mørfologiskaj diktionar",
         morpho_search_placeholder: "Vørdøj valbertëžt...",
