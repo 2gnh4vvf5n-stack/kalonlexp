@@ -367,3 +367,28 @@ input, select, textarea {
     color: var(--text-muted);
     margin-bottom: 0.4rem;
 }
+.alpha-group {
+    margin-bottom: 0.75rem;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.alpha-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+}
+
+.alpha-body {
+    display: none;
+    padding-top: 0.45rem;
+}
+
+.alpha-group.is-open .alpha-body {
+    display: block;
+}
