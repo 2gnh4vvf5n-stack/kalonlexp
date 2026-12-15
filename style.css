@@ -392,3 +392,64 @@ input, select, textarea {
 .alpha-group.is-open .alpha-body {
     display: block;
 }
+.alpha-section {
+    margin-bottom: 0.7rem;
+    border-radius: 10px;
+    background: var(--card-bg, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--border-color, rgba(128, 128, 128, 0.2));
+    overflow: hidden;
+}
+
+.alpha-section-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+    background: transparent;
+    color: inherit;
+    font-weight: 700;
+    font-size: 0.98rem;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+}
+
+.alpha-section-body {
+    display: none;
+    padding: 0.4rem 0.65rem 0.65rem;
+}
+
+.alpha-section {
+    margin-bottom: 0.7rem;
+    border-radius: 10px;
+    background: var(--card-bg, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--border-color, rgba(128, 128, 128, 0.2));
+    overflow: hidden;
+}
+
+.alpha-section-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+    background: transparent;
+    color: inherit;
+    font-weight: 700;
+    font-size: 0.98rem;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+}
+
+.alpha-section-body {
+    display: none;
+    padding: 0.4rem 0.65rem 0.65rem;
+}
+
+.alpha-section.is-open .alpha-section-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
