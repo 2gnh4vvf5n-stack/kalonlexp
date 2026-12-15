@@ -928,47 +928,144 @@ function renderGrammar() {
     });
 }
 
+function getNameGroupLetter(kalonName) {
+    const firstChar = String(kalonName || "").trim().charAt(0).toUpperCase();
+    const map = {
+        "Ë": "E",
+        "Ø": "O",
+        "Ü": "U",
+        "Š": "S",
+        "Ž": "Z",
+        "Á": "A",
+        "É": "E",
+        "Í": "I",
+        "Ó": "O",
+        "Ú": "U"
+    };
+    const normalized = map[firstChar] || firstChar;
+    return /^[A-Z]$/.test(normalized) ? normalized : "#";
+}
+
+function createNameCard(n) {
+    const card = document.createElement("div");
+    card.className = "name-card";
+
+    const top = document.createElement("div");
+    top.style.cssText = "display:flex;justify-content:space-between;align-items:center";
+
+    const kName = document.createElement("strong");
+    kName.style.cssText = "color:var(--primary);font-size:1.1rem";
+    kName.textContent = renderKalonText(n.kalon);
+
+    const right = document.createElement("span");
+    right.style.cssText = "display:inline-flex;align-items:center;gap:0.4rem";
+    right.textContent = (n.gender || "") + " ";
+
+    const del = document.createElement("button");
+    del.className = "mini-btn";
+    del.textContent = "❌";
+    del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        prenoms = prenoms.filter(item => item.id !== n.id);
+        saveNames();
+        renderNames();
+    });
+
+    right.appendChild(del);
+    top.append(kName, right);
+
+    const eq = document.createElement("p");
+    eq.textContent = "🇫🇷 " + (n.fr || "—") + " | 🇬🇧 " + (n.en || "—");
+    card.append(top, eq);
+
+    if (n.origin) {
+        const orig = document.createElement("p");
+        orig.style.cssText = "font-size:0.85rem;color:var(--text-muted);margin-top:4px";
+        orig.textContent = renderKalonText(n.origin);
+        card.appendChild(orig);
+    }
+
+    return card;
+}
+
 function renderNames() {
     const grid = document.getElementById("namesGrid");
     if (!grid) return;
-    const q = toLatin(document.getElementById("nameSearchInput")?.value || "").toLowerCase();
-    grid.innerHTML = "";
-    prenoms
-        .filter(n => !q || n.kalon.toLowerCase().includes(q) || (n.fr || "").toLowerCase().includes(q) || (n.en || "").toLowerCase().includes(q))
-        .sort((a, b) => compareKalonStrings(a.kalon, b.kalon))
-        .forEach(n => {
-            const card = document.createElement("div");
-            card.className = "name-card";
-            const top = document.createElement("div");
-            top.style.cssText = "display:flex;justify-content:space-between";
-            const kName = document.createElement("strong");
-            kName.style.cssText = "color:var(--primary);font-size:1.1rem";
-            kName.textContent = renderKalonText(n.kalon);
-            const right = document.createElement("span");
-            right.textContent = (n.gender || "") + " ";
-            const del = document.createElement("button");
-            del.className = "mini-btn";
-            del.textContent = "❌";
-            del.addEventListener("click", () => {
-                prenoms = prenoms.filter(item => item.id !== n.id);
-                saveNames();
-                renderNames();
-            });
-            right.appendChild(del);
-            top.append(kName, right);
-            const eq = document.createElement("p");
-            eq.textContent = "🇫🇷 " + (n.fr || "—") + " | 🇬🇧 " + (n.en || "—");
-            card.append(top, eq);
-            if (n.origin) {
-                const orig = document.createElement("p");
-                orig.style.cssText = "font-size:0.85rem;color:var(--text-muted);margin-top:4px";
-                orig.textContent = renderKalonText(n.origin);
-                card.appendChild(orig);
-            }
-            grid.appendChild(card);
-        });
-}
 
+    const rawInput = document.getElementById("nameSearchInput")?.value || "";
+    const q = toLatin(rawInput).trim().toLowerCase();
+    const isSearching = q.length > 0;
+
+    grid.innerHTML = "";
+
+    const filtered = prenoms
+        .filter(n =>
+            !q ||
+            (n.kalon || "").toLowerCase().includes(q) ||
+            toLatin(n.kalon || "").toLowerCase().includes(q) ||
+            (n.fr || "").toLowerCase().includes(q) ||
+            (n.en || "").toLowerCase().includes(q)
+        )
+        .sort((a, b) => compareKalonStrings(a.kalon, b.kalon));
+
+    if (filtered.length === 0) {
+        const empty = document.createElement("p");
+        empty.style.cssText = "color:var(--text-muted);text-align:center;padding:1rem";
+        empty.textContent = "Aucun prénom trouvé.";
+        grid.appendChild(empty);
+        return;
+    }
+
+    const groups = new Map();
+    filtered.forEach(n => {
+        const letter = getNameGroupLetter(n.kalon);
+        if (!groups.has(letter)) {
+            groups.set(letter, []);
+        }
+        groups.get(letter).push(n);
+    });
+
+    groups.forEach((items, letter) => {
+        const section = document.createElement("div");
+        section.className = "alpha-section";
+
+        // Ouvert automatiquement lors d'une recherche active, replié par défaut sinon
+        const shouldOpen = isSearching;
+        if (shouldOpen) {
+            section.classList.add("is-open");
+        }
+
+        const headerBtn = document.createElement("button");
+        headerBtn.type = "button";
+        headerBtn.className = "alpha-section-header";
+        headerBtn.setAttribute("aria-expanded", String(shouldOpen));
+
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = `${letter} (${items.length})`;
+
+        const arrowSpan = document.createElement("span");
+        arrowSpan.className = "alpha-arrow";
+        arrowSpan.textContent = shouldOpen ? "▾" : "▸";
+
+        headerBtn.append(titleSpan, arrowSpan);
+
+        const body = document.createElement("div");
+        body.className = "alpha-section-body";
+
+        items.forEach(n => {
+            body.appendChild(createNameCard(n));
+        });
+
+        headerBtn.addEventListener("click", () => {
+            const isOpen = section.classList.toggle("is-open");
+            headerBtn.setAttribute("aria-expanded", String(isOpen));
+            arrowSpan.textContent = isOpen ? "▾" : "▸";
+        });
+
+        section.append(headerBtn, body);
+        grid.appendChild(section);
+    });
+}
 function renderStats() {
     const dash = document.getElementById("statsDashboard");
     if (!dash) return;
