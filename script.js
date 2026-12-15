@@ -598,7 +598,7 @@ function renderWordList(list) {
     kalonAlphabet.forEach(letter => {
         const words = (groups[letter] || new Array()).sort((a, b) => compareKalonStrings(a.lemme, b.lemme));
         const section = document.createElement("li");
-        section.className = "alpha-section open";
+        section.className = "alpha-section";
 
         const header = document.createElement("div");
         header.className = "alpha-header";
