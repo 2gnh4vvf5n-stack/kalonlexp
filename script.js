@@ -494,6 +494,61 @@ document.addEventListener("DOMContentLoaded", () => {
     applyTranslations();
 });
 
+function toStringArray(val) {
+    if (Array.isArray(val)) return val.map(s => String(s).trim()).filter(Boolean);
+    if (typeof val === "string") {
+        return val.split(/[\n,]/).map(s => s.trim()).filter(Boolean);
+    }
+    return [];
+}
+
+function normalizeTrilingualArray(val) {
+    if (Array.isArray(val)) {
+        return { fr: toStringArray(val), en: [], kln: [] };
+    }
+    if (typeof val === "string") {
+        return { fr: toStringArray(val), en: [], kln: [] };
+    }
+    if (val && typeof val === "object") {
+        return {
+            fr: toStringArray(val.fr),
+            en: toStringArray(val.en),
+            kln: toStringArray(val.kln)
+        };
+    }
+    return { fr: [], en: [], kln: [] };
+}
+
+function normalizeTrilingualText(val) {
+    if (typeof val === "string") {
+        return { fr: val.trim(), en: "", kln: "" };
+    }
+    if (val && typeof val === "object") {
+        return {
+            fr: (val.fr || "").trim(),
+            en: (val.en || "").trim(),
+            kln: (val.kln || "").trim()
+        };
+    }
+    return { fr: "", en: "", kln: "" };
+}
+
+function resolveLangKey(obj, lang = currentLang) {
+    if (!obj || typeof obj !== "object") return { key: "fr", value: null };
+    const order = lang === "en"
+        ? ["en", "fr", "kln"]
+        : lang === "kln"
+            ? ["kln", "fr", "en"]
+            : ["fr", "en", "kln"];
+
+    for (const k of order) {
+        const v = obj[k];
+        if (Array.isArray(v) && v.length > 0) return { key: k, value: v };
+        if (typeof v === "string" && v.trim().length > 0) return { key: k, value: v.trim() };
+    }
+    return { key: lang, value: Array.isArray(obj.fr) ? [] : "" };
+}
+
 function normalizeWord(w) {
     return {
         id: w.id || Date.now().toString() + Math.random().toString(36).slice(2, 6),
@@ -502,9 +557,9 @@ function normalizeWord(w) {
         traductionEn: (w.traductionEn || "").trim(),
         mainCategory: w.mainCategory || "",
         subCategories: Array.isArray(w.subCategories) ? w.subCategories : new Array(),
-        synonymes: Array.isArray(w.synonymes) ? w.synonymes : new Array(),
-        exemples: Array.isArray(w.exemples) ? w.exemples : new Array(),
-        notes: w.notes || ""
+        synonymes: normalizeTrilingualArray(w.synonymes),
+        exemples: normalizeTrilingualArray(w.exemples),
+        notes: normalizeTrilingualText(w.notes)
     };
 }
 
@@ -643,20 +698,38 @@ function selectWord(id) {
     document.getElementById("detTradEn").textContent = word.traductionEn || "—";
     document.getElementById("detailCategory").textContent = word.mainCategory ? t("cat_" + word.mainCategory) : "—";
     document.getElementById("detailSubCategories").textContent = formatWordSubcategories(word) || "—";
-    document.getElementById("detSynonymes").textContent = word.synonymes?.length ? word.synonymes.map(renderKalonText).join(", ") : "—";
+
+    const synResolved = resolveLangKey(normalizeTrilingualArray(word.synonymes), currentLang);
+    if (synResolved.value && synResolved.value.length) {
+        const formattedSyns = synResolved.key === "kln"
+            ? synResolved.value.map(renderKalonText)
+            : synResolved.value;
+        document.getElementById("detSynonymes").textContent = formattedSyns.join(", ");
+    } else {
+        document.getElementById("detSynonymes").textContent = "—";
+    }
 
     const exBox = document.getElementById("detExemples");
     exBox.innerHTML = "";
-    if (word.exemples?.length) {
-        word.exemples.forEach(ex => {
+    const exResolved = resolveLangKey(normalizeTrilingualArray(word.exemples), currentLang);
+    if (exResolved.value && exResolved.value.length) {
+        exResolved.value.forEach(ex => {
             const li = document.createElement("li");
-            li.textContent = renderKalonText(ex);
+            li.textContent = exResolved.key === "kln" ? renderKalonText(ex) : ex;
             exBox.appendChild(li);
         });
     } else {
         exBox.textContent = "—";
     }
-    document.getElementById("detNotes").textContent = word.notes || "—";
+
+    const notesResolved = resolveLangKey(normalizeTrilingualText(word.notes), currentLang);
+    if (notesResolved.value) {
+        document.getElementById("detNotes").textContent = notesResolved.key === "kln"
+            ? renderKalonText(notesResolved.value)
+            : notesResolved.value;
+    } else {
+        document.getElementById("detNotes").textContent = "—";
+    }
 
     renderMorphoTables(word);
     populateMorphoSelect(id);
@@ -1203,11 +1276,27 @@ function setupDiacriticBars() {
     });
 }
 
+function resetNameEditor() {
+    const editId = document.getElementById("nameEditId");
+    const kalonInput = document.getElementById("nameKalonInput");
+    const genderInput = document.getElementById("nameGenderInput");
+    const frInput = document.getElementById("nameFrInput");
+    const enInput = document.getElementById("nameEnInput");
+    const originInput = document.getElementById("nameOriginInput");
+
+    if (editId) editId.value = "";
+    if (kalonInput) kalonInput.value = "";
+    if (genderInput) genderInput.value = "M";
+    if (frInput) frInput.value = "";
+    if (enInput) enInput.value = "";
+    if (originInput) originInput.value = "";
+}
+
 function setupUIControls() {
     document.getElementById("btnGoMorpho")?.addEventListener("click", () => {
-    populateMorphoSelect(currentWordId);
-    switchTab("morphology");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+        populateMorphoSelect(currentWordId);
+        switchTab("morphology");
+        window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("morphoWordSearch")?.addEventListener("input", () => populateMorphoSelect());
     document.getElementById("morphoWordSelect")?.addEventListener("change", (e) => populateMorphoSelect(e.target.value));
@@ -1217,7 +1306,7 @@ function setupUIControls() {
             currentLang = btn.dataset.lang;
             localStorage.setItem(STORAGE_KEYS.LANG, currentLang);
             applyTranslations();
-             populateMorphoSelect(currentWordId);
+            populateMorphoSelect(currentWordId);
         });
     });
     document.getElementById("toggleScriptBtn")?.addEventListener("click", () => {
@@ -1268,10 +1357,19 @@ function setupUIControls() {
             container.appendChild(div);
         });
     });
+
     document.getElementById("btnNewWord")?.addEventListener("click", () => {
         document.getElementById("wordForm").reset();
         document.getElementById("formId").value = "";
         document.getElementById("subCategoriesContainer").innerHTML = "";
+        [
+            "formSynonymesFr", "formSynonymesEn", "formSynonymesKln",
+            "formExemplesFr", "formExemplesEn", "formExemplesKln",
+            "formNotesFr", "formNotesEn", "formNotesKln"
+        ].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+        });
         showView("form");
         const formView = document.getElementById("formView");
         if (formView) {
@@ -1286,16 +1384,31 @@ function setupUIControls() {
         const tradFr = document.getElementById("formTradFr").value.trim();
         if (!lemme || !tradFr) return alert("Lemme et traduction française obligatoires.");
         const id = document.getElementById("formId").value || Date.now().toString();
+
         const entry = normalizeWord({
-            id, lemme,
+            id,
+            lemme,
             traductionFr: tradFr,
             traductionEn: document.getElementById("formTradEn").value.trim(),
             mainCategory: document.getElementById("mainCategory").value,
             subCategories: Array.from(document.querySelectorAll("input[name='subCategories']:checked")).map(cb => cb.value),
-            synonymes: document.getElementById("formSynonymes").value.split(",").map(s => s.trim()).filter(Boolean),
-            exemples: document.getElementById("formExemples").value.split("\n").map(s => s.trim()).filter(Boolean),
-            notes: document.getElementById("formNotes").value.trim()
+            synonymes: {
+                fr: (document.getElementById("formSynonymesFr")?.value || "").split(",").map(s => s.trim()).filter(Boolean),
+                en: (document.getElementById("formSynonymesEn")?.value || "").split(",").map(s => s.trim()).filter(Boolean),
+                kln: (document.getElementById("formSynonymesKln")?.value || "").split(",").map(s => s.trim()).filter(Boolean)
+            },
+            exemples: {
+                fr: (document.getElementById("formExemplesFr")?.value || "").split("\n").map(s => s.trim()).filter(Boolean),
+                en: (document.getElementById("formExemplesEn")?.value || "").split("\n").map(s => s.trim()).filter(Boolean),
+                kln: (document.getElementById("formExemplesKln")?.value || "").split("\n").map(s => s.trim()).filter(Boolean)
+            },
+            notes: {
+                fr: (document.getElementById("formNotesFr")?.value || "").trim(),
+                en: (document.getElementById("formNotesEn")?.value || "").trim(),
+                kln: (document.getElementById("formNotesKln")?.value || "").trim()
+            }
         });
+
         const idx = lexique.findIndex(w => w.id === id);
         if (idx !== -1) lexique[idx] = entry;
         else lexique.push(entry);
@@ -1303,18 +1416,34 @@ function setupUIControls() {
         renderWordList(getFilteredWords());
         selectWord(id);
     });
+
     document.getElementById("cancelBtn")?.addEventListener("click", () => showView("welcome"));
     document.getElementById("btnBackHome")?.addEventListener("click", () => showView("welcome"));
+
     document.getElementById("btnEdit")?.addEventListener("click", () => {
         const w = lexique.find(item => item.id === currentWordId);
         if (!w) return;
+        const syns = normalizeTrilingualArray(w.synonymes);
+        const exs = normalizeTrilingualArray(w.exemples);
+        const nts = normalizeTrilingualText(w.notes);
+
         document.getElementById("formId").value = w.id;
         document.getElementById("formLemme").value = w.lemme;
         document.getElementById("formTradFr").value = w.traductionFr;
         document.getElementById("formTradEn").value = w.traductionEn;
-        document.getElementById("formSynonymes").value = w.synonymes.join(", ");
-        document.getElementById("formExemples").value = w.exemples.join("\n");
-        document.getElementById("formNotes").value = w.notes;
+
+        if (document.getElementById("formSynonymesFr")) document.getElementById("formSynonymesFr").value = syns.fr.join(", ");
+        if (document.getElementById("formSynonymesEn")) document.getElementById("formSynonymesEn").value = syns.en.join(", ");
+        if (document.getElementById("formSynonymesKln")) document.getElementById("formSynonymesKln").value = syns.kln.join(", ");
+
+        if (document.getElementById("formExemplesFr")) document.getElementById("formExemplesFr").value = exs.fr.join("\n");
+        if (document.getElementById("formExemplesEn")) document.getElementById("formExemplesEn").value = exs.en.join("\n");
+        if (document.getElementById("formExemplesKln")) document.getElementById("formExemplesKln").value = exs.kln.join("\n");
+
+        if (document.getElementById("formNotesFr")) document.getElementById("formNotesFr").value = nts.fr;
+        if (document.getElementById("formNotesEn")) document.getElementById("formNotesEn").value = nts.en;
+        if (document.getElementById("formNotesKln")) document.getElementById("formNotesKln").value = nts.kln;
+
         const catSel = document.getElementById("mainCategory");
         catSel.value = w.mainCategory;
         catSel.dispatchEvent(new Event("change"));
@@ -1323,6 +1452,7 @@ function setupUIControls() {
         });
         showView("form");
     });
+
     document.getElementById("btnDelete")?.addEventListener("click", () => {
         if (!currentWordId || !confirm("Supprimer ce mot ?")) return;
         lexique = lexique.filter(w => w.id !== currentWordId);
@@ -1330,9 +1460,11 @@ function setupUIControls() {
         renderWordList(getFilteredWords());
         showView("welcome");
     });
+
     document.getElementById("btnOpenAll")?.addEventListener("click", () => document.querySelectorAll(".alpha-section").forEach(s => s.classList.add("open")));
     document.getElementById("btnCloseAll")?.addEventListener("click", () => document.querySelectorAll(".alpha-section").forEach(s => s.classList.remove("open")));
     document.getElementById("btnScrollTop")?.addEventListener("click", () => document.querySelector(".word-list-container")?.scrollTo({ top: 0, behavior: "smooth" }));
+
     document.getElementById("btnExport")?.addEventListener("click", () => {
         const payload = { version: 2, exportedAt: new Date().toISOString(), lexique, grammarSections, prenoms };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -1341,6 +1473,7 @@ function setupUIControls() {
         a.download = "kalonlexp_backup_" + new Date().toISOString().slice(0, 10) + ".json";
         a.click();
     });
+
     document.getElementById("btnImport")?.addEventListener("click", () => document.getElementById("importFileInput").click());
     document.getElementById("importFileInput")?.addEventListener("change", (e) => {
         const file = e.target.files.item(0);
@@ -1366,6 +1499,7 @@ function setupUIControls() {
         };
         reader.readAsText(file);
     });
+
     document.getElementById("btnRunAnalyzer")?.addEventListener("click", runReverseAnalyzer);
     document.getElementById("btnAddGrammar")?.addEventListener("click", () => {
         document.getElementById("grammarEditId").value = "";
@@ -1386,8 +1520,15 @@ function setupUIControls() {
         renderGrammar();
         document.getElementById("grammarEditorBox").classList.add("hidden");
     });
-    document.getElementById("btnAddName")?.addEventListener("click", () => document.getElementById("nameEditorBox").classList.remove("hidden"));
-    document.getElementById("btnCancelName")?.addEventListener("click", () => document.getElementById("nameEditorBox").classList.add("hidden"));
+
+    document.getElementById("btnAddName")?.addEventListener("click", () => {
+        resetNameEditor();
+        document.getElementById("nameEditorBox").classList.remove("hidden");
+    });
+    document.getElementById("btnCancelName")?.addEventListener("click", () => {
+        resetNameEditor();
+        document.getElementById("nameEditorBox").classList.add("hidden");
+    });
     document.getElementById("btnSaveName")?.addEventListener("click", () => {
         const kalon = document.getElementById("nameKalonInput").value.trim();
         if (!kalon) return;
@@ -1401,8 +1542,10 @@ function setupUIControls() {
         });
         saveNames();
         renderNames();
+        resetNameEditor();
         document.getElementById("nameEditorBox").classList.add("hidden");
     });
+
     document.getElementById("nameSearchInput")?.addEventListener("input", renderNames);
     document.getElementById("btnStartQuiz")?.addEventListener("click", startQuiz);
     document.addEventListener("click", (e) => {
