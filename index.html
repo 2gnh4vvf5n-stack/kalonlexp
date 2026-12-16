@@ -129,15 +129,13 @@
                             <div id="subCategoriesContainer" class="subcat-grid"></div>
                         </div>
 
+                        <!-- SYNONYMES (FR / EN / KLN) -->
                         <div class="form-group">
-                            <label for="formSynonymes" data-i18n="field_synonyms">Synonymes</label>
-                            <input type="text" id="formSynonymes" placeholder="mot1, mot2...">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="formExemples" data-i18n="field_examples">Exemples</label>
-                            <textarea id="formExemples" rows="3" placeholder="Une phrase d'exemple par ligne..."></textarea>
-                            <div class="diacritic-bar" data-target="formExemples">
+                            <label data-i18n="field_synonyms">Synonymes</label>
+                            <input type="text" id="formSynonymesFr" placeholder="🇫🇷 Synonymes (ex. mot1, mot2...)">
+                            <input type="text" id="formSynonymesEn" placeholder="🇬🇧 Synonyms (ex. word1, word2...)">
+                            <input type="text" id="formSynonymesKln" placeholder="🟣 Sinonimø (ex. vørd1, vørd2...)">
+                            <div class="diacritic-bar" data-target="formSynonymesKln">
                                 <button type="button" data-char="ë">ë</button>
                                 <button type="button" data-char="ø">ø</button>
                                 <button type="button" data-char="š">š</button>
@@ -146,9 +144,34 @@
                             </div>
                         </div>
 
+                        <!-- EXEMPLES (FR / EN / KLN) -->
                         <div class="form-group">
-                            <label for="formNotes" data-i18n="field_notes">Notes</label>
-                            <textarea id="formNotes" rows="3"></textarea>
+                            <label data-i18n="field_examples">Exemples</label>
+                            <textarea id="formExemplesFr" rows="2" placeholder="🇫🇷 Une phrase d'exemple par ligne..."></textarea>
+                            <textarea id="formExemplesEn" rows="2" placeholder="🇬🇧 One example sentence per line..."></textarea>
+                            <textarea id="formExemplesKln" rows="2" placeholder="🟣 Unu paravørd per linija..."></textarea>
+                            <div class="diacritic-bar" data-target="formExemplesKln">
+                                <button type="button" data-char="ë">ë</button>
+                                <button type="button" data-char="ø">ø</button>
+                                <button type="button" data-char="š">š</button>
+                                <button type="button" data-char="ü">ü</button>
+                                <button type="button" data-char="ž">ž</button>
+                            </div>
+                        </div>
+
+                        <!-- NOTES (FR / EN / KLN) -->
+                        <div class="form-group">
+                            <label data-i18n="field_notes">Notes</label>
+                            <textarea id="formNotesFr" rows="2" placeholder="🇫🇷 Notes en français..."></textarea>
+                            <textarea id="formNotesEn" rows="2" placeholder="🇬🇧 Notes in English..."></textarea>
+                            <textarea id="formNotesKln" rows="2" placeholder="🟣 Remarka en kalonnien..."></textarea>
+                            <div class="diacritic-bar" data-target="formNotesKln">
+                                <button type="button" data-char="ë">ë</button>
+                                <button type="button" data-char="ø">ø</button>
+                                <button type="button" data-char="š">š</button>
+                                <button type="button" data-char="ü">ü</button>
+                                <button type="button" data-char="ž">ž</button>
+                            </div>
                         </div>
                     </form>
                 </section>
